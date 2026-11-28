@@ -2,6 +2,6 @@
 import { defineConfig } from 'astro/config';
 
 export default defineConfig({
-  site: 'https://cesarferreira.github.io',
+  site: 'https://cesarferreira.com',
   base: '/matchstick-math',
 });
