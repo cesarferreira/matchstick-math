@@ -8,9 +8,9 @@ import {
 } from './engine';
 import { PUZZLES } from './puzzles';
 
-describe('matchstick math engine & 40 puzzles', () => {
-  it('has 40 unique sequential puzzles', () => {
-    expect(PUZZLES.length).toBe(40);
+describe('matchstick math engine & 100 puzzles', () => {
+  it('has 100 unique sequential puzzles', () => {
+    expect(PUZZLES.length).toBe(100);
     const seen = new Set<string>();
     PUZZLES.forEach((p, idx) => {
       expect(p.id).toBe(idx + 1);

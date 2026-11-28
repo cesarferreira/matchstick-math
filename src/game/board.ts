@@ -391,7 +391,7 @@ export function initGame(): void {
           totalSolutionsCount > 1
             ? `Fun fact: there are ${totalSolutionsCount} ways to solve this one!`
             : puzzle.id === PUZZLES.length
-              ? 'You beat all 40 puzzles! True Math Master!'
+              ? `You beat all ${PUZZLES.length} puzzles! True Math Master!`
               : 'Ready for the next challenge?';
         winSubEl.textContent = extra;
         if (btnWinNext) {
