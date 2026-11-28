@@ -62,4 +62,22 @@ describe('matchstick math engine & 100 puzzles', () => {
     expect(res.valid).toBe(false);
     expect(res.correct).toBe(false);
   });
+
+  it('accepts open-bottom 9 (e.g. 6+4=4 -> 5+4=9) and open-top 6', () => {
+    // 6+4=4: move bottom-left (seg 4) of cell 0 ('6') to top (seg 0) of cell 4 ('4') -> 5+4=9
+    const cells = parseEquation('6+4=4');
+    const moved = applyMove(cells, { from: { cellId: 0, segIdx: 4 }, to: { cellId: 4, segIdx: 0 } });
+    const res = evaluateCells(moved);
+    expect(res.valid).toBe(true);
+    expect(res.correct).toBe(true);
+    expect(res.expression).toBe('5 + 4 = 9');
+
+    // Open-top 6 (without seg 0)
+    const c6 = parseEquation('6+2=8');
+    c6[0].segments[0] = false;
+    const r6 = evaluateCells(c6);
+    expect(r6.valid).toBe(true);
+    expect(r6.correct).toBe(true);
+    expect(r6.expression).toBe('6 + 2 = 8');
+  });
 });

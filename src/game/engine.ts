@@ -57,9 +57,13 @@ export const DIGIT_SEGMENTS: Record<number, readonly boolean[]> = {
   9: [true, true, true, true, false, true, true],
 };
 
-// Also accept left-aligned "1" (segments f and e) so kids aren't penalized for placing 1 on the left side.
+// Kid-friendly alternate 7-segment shapes:
+// - left-aligned "1" (segments f, e)
+// - open-bottom "9" without bottom bar (segments a, b, c, f, g) — e.g. 6+4=4 -> 5+4=9
+// - open-top "6" without top bar (segments c, d, e, f, g)
 const LEFT_ONE: readonly boolean[] = [false, false, false, false, true, true, false];
-
+const OPEN_NINE: readonly boolean[] = [true, true, true, false, false, true, true];
+const OPEN_SIX: readonly boolean[] = [false, false, true, true, true, true, true];
 function maskKey(segs: readonly boolean[]): number {
   let m = 0;
   for (let i = 0; i < segs.length; i++) {
@@ -73,6 +77,8 @@ for (let d = 0; d <= 9; d++) {
   MASK_TO_DIGIT.set(maskKey(DIGIT_SEGMENTS[d]), d);
 }
 MASK_TO_DIGIT.set(maskKey(LEFT_ONE), 1);
+MASK_TO_DIGIT.set(maskKey(OPEN_NINE), 9);
+MASK_TO_DIGIT.set(maskKey(OPEN_SIX), 6);
 
 export function decodeDigit(segments: readonly boolean[]): number | null {
   if (segments.length !== 7) return null;
