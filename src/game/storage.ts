@@ -4,10 +4,10 @@ export interface ProgressData {
   streak: number;
   bestStreak: number;
   muted: boolean;
-  guideOpen: boolean;
 }
 
 const STORAGE_KEY = 'matchstick-math-progress-v1';
+const GUIDE_KEY = 'matchstick-math-guide-open';
 
 const DEFAULT_PROGRESS: ProgressData = {
   currentPuzzleId: 1,
@@ -15,7 +15,6 @@ const DEFAULT_PROGRESS: ProgressData = {
   streak: 0,
   bestStreak: 0,
   muted: false,
-  guideOpen: true,
 };
 
 export function loadProgress(): ProgressData {
@@ -33,7 +32,6 @@ export function loadProgress(): ProgressData {
       streak: typeof parsed.streak === 'number' ? parsed.streak : 0,
       bestStreak: typeof parsed.bestStreak === 'number' ? parsed.bestStreak : 0,
       muted: Boolean(parsed.muted),
-      guideOpen: typeof parsed.guideOpen === 'boolean' ? parsed.guideOpen : true,
     };
   } catch {
     return { ...DEFAULT_PROGRESS, stars: {} };
@@ -44,6 +42,28 @@ export function saveProgress(data: ProgressData): void {
   if (typeof window === 'undefined') return;
   try {
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+  } catch {
+    // Ignore storage quota / private mode errors
+  }
+}
+
+/** Defaults to expanded (true); only returns false if the user explicitly toggled it closed. */
+export function loadGuideOpen(): boolean {
+  if (typeof window === 'undefined') return true;
+  try {
+    const raw = window.localStorage.getItem(GUIDE_KEY);
+    if (raw === '0') return false;
+    if (raw === '1') return true;
+    return true;
+  } catch {
+    return true;
+  }
+}
+
+export function saveGuideOpen(open: boolean): void {
+  if (typeof window === 'undefined') return;
+  try {
+    window.localStorage.setItem(GUIDE_KEY, open ? '1' : '0');
   } catch {
     // Ignore storage quota / private mode errors
   }

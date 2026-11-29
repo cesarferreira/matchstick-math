@@ -13,7 +13,7 @@ import {
 } from './engine';
 import { PUZZLES, TIER_ORDER, TIERS, type PuzzleDef } from './puzzles';
 import { sound } from './sound';
-import { loadProgress, saveProgress, type ProgressData } from './storage';
+import { loadGuideOpen, loadProgress, saveGuideOpen, saveProgress, type ProgressData } from './storage';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
@@ -930,14 +930,16 @@ export function initGame(): void {
     if (e.target === levelsModal) levelsModal.hidden = true;
   });
 
+  let guideOpen = loadGuideOpen();
+
   function syncGuideVisibility(): void {
-    if (digitGuide) digitGuide.hidden = !progress.guideOpen;
-    if (btnGuide) btnGuide.setAttribute('aria-expanded', String(progress.guideOpen));
+    if (digitGuide) digitGuide.hidden = !guideOpen;
+    if (btnGuide) btnGuide.setAttribute('aria-expanded', String(guideOpen));
   }
 
   btnGuide?.addEventListener('click', () => {
-    progress.guideOpen = !progress.guideOpen;
-    saveProgress(progress);
+    guideOpen = !guideOpen;
+    saveGuideOpen(guideOpen);
     syncGuideVisibility();
     sound.pickup();
   });
