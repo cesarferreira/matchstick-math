@@ -128,7 +128,7 @@ const GUIDE_DIGITS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
             <svg class="btn-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2Z"/></svg>
             Hint
           </button>
-          <button id="btn-guide" type="button" class="wood-btn wood-btn-guide" aria-expanded="false" aria-controls="digit-guide">
+          <button id="btn-guide" type="button" class="wood-btn wood-btn-guide" aria-expanded="true" aria-controls="digit-guide">
             <svg class="btn-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
             0–9 Guide
           </button>
@@ -138,7 +138,7 @@ const GUIDE_DIGITS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
         </div>
       </nav>
 
-      <section id="digit-guide" class="digit-guide" hidden aria-label="Matchstick number shapes guide">
+      <section id="digit-guide" class="digit-guide" aria-label="Matchstick number shapes guide">
         <div class="guide-grid">
           {
             GUIDE_DIGITS.map((d) => (

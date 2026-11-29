@@ -15,7 +15,7 @@ const DEFAULT_PROGRESS: ProgressData = {
   streak: 0,
   bestStreak: 0,
   muted: false,
-  guideOpen: false,
+  guideOpen: true,
 };
 
 export function loadProgress(): ProgressData {
@@ -33,7 +33,7 @@ export function loadProgress(): ProgressData {
       streak: typeof parsed.streak === 'number' ? parsed.streak : 0,
       bestStreak: typeof parsed.bestStreak === 'number' ? parsed.bestStreak : 0,
       muted: Boolean(parsed.muted),
-      guideOpen: Boolean(parsed.guideOpen),
+      guideOpen: typeof parsed.guideOpen === 'boolean' ? parsed.guideOpen : true,
     };
   } catch {
     return { ...DEFAULT_PROGRESS, stars: {} };
