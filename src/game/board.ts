@@ -666,13 +666,15 @@ export function initGame(): void {
           fill: 'transparent',
           class: 'slot-hit',
         });
-        hit.addEventListener('pointerenter', () => {
+        hit.addEventListener('pointerenter', (e) => {
+          if (e.pointerType !== 'mouse') return;
           if (selectedStick && !occupied && !sameAddr(hoveredSlot, addr)) {
             hoveredSlot = addr;
             render();
           }
         });
-        hit.addEventListener('pointerleave', () => {
+        hit.addEventListener('pointerleave', (e) => {
+          if (e.pointerType !== 'mouse') return;
           if (sameAddr(hoveredSlot, addr)) {
             hoveredSlot = null;
             render();
