@@ -4,6 +4,7 @@ export interface ProgressData {
   streak: number;
   bestStreak: number;
   muted: boolean;
+  guideOpen: boolean;
 }
 
 const STORAGE_KEY = 'matchstick-math-progress-v1';
@@ -14,6 +15,7 @@ const DEFAULT_PROGRESS: ProgressData = {
   streak: 0,
   bestStreak: 0,
   muted: false,
+  guideOpen: false,
 };
 
 export function loadProgress(): ProgressData {
@@ -31,6 +33,7 @@ export function loadProgress(): ProgressData {
       streak: typeof parsed.streak === 'number' ? parsed.streak : 0,
       bestStreak: typeof parsed.bestStreak === 'number' ? parsed.bestStreak : 0,
       muted: Boolean(parsed.muted),
+      guideOpen: Boolean(parsed.guideOpen),
     };
   } catch {
     return { ...DEFAULT_PROGRESS, stars: {} };

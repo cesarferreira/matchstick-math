@@ -1,5 +1,17 @@
 ---
+import { DIGIT_SEGMENTS } from '../game/engine';
 import { PUZZLES } from '../game/puzzles';
+
+const GUIDE_SEG_COORDS: Array<[number, number, number, number]> = [
+  [6, 2, 20, 4],   // 0: top
+  [26, 6, 4, 18],  // 1: top-right
+  [26, 28, 4, 18], // 2: bottom-right
+  [6, 46, 20, 4],  // 3: bottom
+  [2, 28, 4, 18],  // 4: bottom-left
+  [2, 6, 4, 18],   // 5: top-left
+  [6, 24, 20, 4],  // 6: middle
+];
+const GUIDE_DIGITS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
 ---
 
 <!doctype html>
@@ -116,13 +128,41 @@ import { PUZZLES } from '../game/puzzles';
             <svg class="btn-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2Z"/></svg>
             Hint
           </button>
+          <button id="btn-guide" type="button" class="wood-btn wood-btn-guide" aria-expanded="false" aria-controls="digit-guide">
+            <svg class="btn-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
+            0–9 Guide
+          </button>
           <button id="btn-sound" type="button" class="wood-btn">
             Sound
           </button>
         </div>
       </nav>
-    </main>
 
+      <section id="digit-guide" class="digit-guide" hidden aria-label="Matchstick number shapes guide">
+        <div class="guide-grid">
+          {
+            GUIDE_DIGITS.map((d) => (
+              <div class="guide-card" aria-label={`Number ${d}`}>
+                <svg class="guide-svg" viewBox="0 0 32 52" width="28" height="46" aria-hidden="true">
+                  {GUIDE_SEG_COORDS.map(([x, y, w, h], segIdx) => (
+                    <rect
+                      x={x}
+                      y={y}
+                      width={w}
+                      height={h}
+                      rx="2"
+                      class={DIGIT_SEGMENTS[d][segIdx] ? 'guide-seg-on' : 'guide-seg-off'}
+                    />
+                  ))}
+                </svg>
+                <span class="guide-label">{d}</span>
+              </div>
+            ))
+          }
+        </div>
+        <p class="guide-tip">Tip: hooked 7, open-top 6, and open-bottom 9 also count!</p>
+      </section>
+    </main>
     <div id="levels-modal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-label="Choose a puzzle">
       <div class="modal-sheet">
         <div class="modal-header">
@@ -884,7 +924,95 @@ import { PUZZLES } from '../game/puzzles';
         letter-spacing: 1px;
       }
 
+      .wood-btn-guide[aria-expanded='true'] {
+        border-color: rgba(253, 224, 71, 0.55);
+        color: var(--gold);
+      }
+
+      /* 0-9 Matchstick Guide strip */
+      .digit-guide {
+        width: 100%;
+        max-width: 820px;
+        padding: 12px 14px 10px;
+        border-radius: 14px;
+        background: rgba(24, 27, 30, 0.92);
+        border: 1.5px solid rgba(156, 121, 91, 0.55);
+        box-shadow: 0 10px 24px rgba(0, 0, 0, 0.42);
+      }
+
+      .digit-guide[hidden] {
+        display: none;
+      }
+
+      .guide-grid {
+        display: grid;
+        grid-template-columns: repeat(10, minmax(0, 1fr));
+        gap: 6px;
+      }
+
+      .guide-card {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 4px;
+        padding: 7px 4px 5px;
+        border-radius: 9px;
+        background: rgba(255, 255, 255, 0.04);
+        border: 1px solid rgba(255, 255, 255, 0.06);
+      }
+
+      .guide-svg {
+        display: block;
+      }
+
+      .guide-seg-on {
+        fill: #f6efe0;
+      }
+
+      .guide-seg-off {
+        fill: rgba(255, 250, 235, 0.06);
+      }
+
+      .guide-label {
+        font-size: 0.78rem;
+        font-weight: 800;
+        color: #fde68a;
+        line-height: 1;
+      }
+
+      .guide-tip {
+        margin: 8px 0 0;
+        text-align: center;
+        font-size: 0.78rem;
+        color: var(--chalk-muted);
+      }
+
+      .preview-pill-bg {
+        fill: rgba(15, 18, 22, 0.88);
+        stroke: rgba(253, 224, 71, 0.65);
+        stroke-width: 1.5;
+      }
+
+      .preview-pill-bg.is-invalid {
+        stroke: rgba(253, 164, 175, 0.75);
+      }
+
+      .preview-pill-text {
+        fill: #fde047;
+        font-size: 16px;
+        font-weight: 800;
+        text-anchor: middle;
+        dominant-baseline: central;
+      }
+
+      .preview-pill-text.is-invalid {
+        fill: #fda4af;
+      }
+
       @media (max-width: 600px) {
+        .guide-grid {
+          grid-template-columns: repeat(5, minmax(0, 1fr));
+        }
         .table-surface {
           padding: 12px 10px 20px;
           gap: 12px;

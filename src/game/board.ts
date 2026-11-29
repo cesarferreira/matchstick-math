@@ -2,6 +2,8 @@ import {
   applyMove,
   cloneCells,
   countMovesFromInitial,
+  decodeDigit,
+  decodeOp,
   evaluateCells,
   findSolutions,
   parseEquation,
@@ -38,10 +40,17 @@ const STICK_THICK = 12;
 const PAD_X = 28;
 const PAD_Y = 22;
 
-function computeLayout(cells: readonly Cell[]): { width: number; height: number; slots: SlotGeometry[] } {
-  const slots: SlotGeometry[] = [];
-  let cursorX = PAD_X;
+interface BoardLayout {
+  width: number;
+  height: number;
+  slots: SlotGeometry[];
+  cellCenters: Map<number, number>;
+}
 
+function computeLayout(cells: readonly Cell[]): BoardLayout {
+  const slots: SlotGeometry[] = [];
+  const cellCenters = new Map<number, number>();
+  let cursorX = PAD_X;
   cells.forEach((cell, idx) => {
     if (idx > 0) {
       const prev = cells[idx - 1];
@@ -79,6 +88,7 @@ function computeLayout(cells: readonly Cell[]): { width: number; height: number;
           movable: true,
         });
       });
+      cellCenters.set(cell.id, ox + DIGIT_W / 2);
       cursorX += DIGIT_W;
     } else if (cell.kind === 'op') {
       const cx = ox + OP_W / 2;
@@ -108,6 +118,7 @@ function computeLayout(cells: readonly Cell[]): { width: number; height: number;
         horizontal: false,
         movable: true,
       });
+      cellCenters.set(cell.id, ox + OP_W / 2);
       cursorX += OP_W;
     } else {
       const cx = ox + EQ_W / 2;
@@ -125,14 +136,16 @@ function computeLayout(cells: readonly Cell[]): { width: number; height: number;
           movable: false,
         });
       });
+      cellCenters.set(cell.id, ox + EQ_W / 2);
       cursorX += EQ_W;
     }
   });
 
   return {
     width: cursorX + PAD_X,
-    height: BOARD_H + PAD_Y * 2,
+    height: BOARD_H + PAD_Y + 34,
     slots,
+    cellCenters,
   };
 }
 
@@ -168,6 +181,8 @@ export function initGame(): void {
   const btnReset = document.getElementById('btn-reset') as HTMLButtonElement | null;
   const btnHint = document.getElementById('btn-hint') as HTMLButtonElement | null;
   const btnLevels = document.getElementById('btn-levels') as HTMLButtonElement | null;
+  const btnGuide = document.getElementById('btn-guide') as HTMLButtonElement | null;
+  const digitGuide = document.getElementById('digit-guide') as HTMLElement | null;
   const btnSound = document.getElementById('btn-sound') as HTMLButtonElement | null;
   const btnPrev = document.getElementById('btn-prev') as HTMLButtonElement | null;
   const btnNextNav = document.getElementById('btn-next-nav') as HTMLButtonElement | null;
@@ -193,9 +208,10 @@ export function initGame(): void {
   let initialCells: Cell[] = [];
   let currentCells: Cell[] = [];
   let history: Cell[][] = [];
-  let layout: { width: number; height: number; slots: SlotGeometry[] } = { width: 600, height: 230, slots: [] };
+  let layout: BoardLayout = { width: 600, height: 242, slots: [], cellCenters: new Map() };
 
   let selectedStick: StickAddress | null = null;
+  let hoveredSlot: StickAddress | null = null;
   let hintMove: StickMove | null = null;
   let hintStage: 0 | 1 | 2 = 0;
   let hintsUsedOnPuzzle = 0;
@@ -650,10 +666,23 @@ export function initGame(): void {
           fill: 'transparent',
           class: 'slot-hit',
         });
+        hit.addEventListener('pointerenter', () => {
+          if (selectedStick && !occupied && !sameAddr(hoveredSlot, addr)) {
+            hoveredSlot = addr;
+            render();
+          }
+        });
+        hit.addEventListener('pointerleave', () => {
+          if (sameAddr(hoveredSlot, addr)) {
+            hoveredSlot = null;
+            render();
+          }
+        });
         hit.addEventListener('pointerdown', (e) => {
           if (solved) return;
           if (selectedStick && !occupied) {
             e.stopPropagation();
+            hoveredSlot = null;
             executeMove(selectedStick, addr);
           }
         });
@@ -736,6 +765,65 @@ export function initGame(): void {
     svg!.appendChild(emptyLayer);
     svg!.appendChild(sticksLayer);
 
+    // Live chalk preview labels under affected cells while dragging or hovering an empty slot
+    const previewFrom: StickAddress | null = dragState?.active
+      ? dragState.from
+      : selectedStick;
+    const previewTo: StickAddress | null = dragState?.active
+      ? dragState.snapTarget
+        ? { cellId: dragState.snapTarget.cellId, segIdx: dragState.snapTarget.segIdx }
+        : null
+      : hoveredSlot;
+
+    if (previewFrom && previewTo && !sameAddr(previewFrom, previewTo)) {
+      const canApply =
+        currentCells[previewFrom.cellId]?.segments[previewFrom.segIdx] &&
+        !currentCells[previewTo.cellId]?.segments[previewTo.segIdx];
+      if (canApply) {
+        const previewCells = applyMove(currentCells, { from: previewFrom, to: previewTo });
+        const affectedIds = Array.from(new Set([previewFrom.cellId, previewTo.cellId]));
+        const previewLayer = createSvgEl('g', { class: 'preview-layer', 'pointer-events': 'none' });
+        const labelY = PAD_Y + BOARD_H + 17;
+        for (const cid of affectedIds) {
+          const cx = layout.cellCenters.get(cid);
+          const cell = previewCells[cid];
+          if (cx === undefined || !cell) continue;
+          let label = '?';
+          let valid = false;
+          if (cell.kind === 'digit') {
+            const d = decodeDigit(cell.segments);
+            if (d !== null) {
+              label = String(d);
+              valid = true;
+            }
+          } else if (cell.kind === 'op') {
+            const op = decodeOp(cell.segments);
+            if (op !== null) {
+              label = op === '-' ? '−' : '+';
+              valid = true;
+            }
+          }
+          previewLayer.appendChild(
+            createSvgEl('rect', {
+              x: cx - 18,
+              y: labelY - 12,
+              width: 36,
+              height: 24,
+              rx: 8,
+              class: `preview-pill-bg ${valid ? '' : 'is-invalid'}`,
+            }),
+          );
+          const txt = createSvgEl('text', {
+            x: cx,
+            y: labelY,
+            class: `preview-pill-text ${valid ? '' : 'is-invalid'}`,
+          });
+          txt.textContent = label;
+          previewLayer.appendChild(txt);
+        }
+        svg!.appendChild(previewLayer);
+      }
+    }
     // Layer 3: Actively dragged floating stick
     if (dragState && dragState.active) {
       const originSlot = layout.slots.find(
@@ -840,6 +928,18 @@ export function initGame(): void {
     if (e.target === levelsModal) levelsModal.hidden = true;
   });
 
+  function syncGuideVisibility(): void {
+    if (digitGuide) digitGuide.hidden = !progress.guideOpen;
+    if (btnGuide) btnGuide.setAttribute('aria-expanded', String(progress.guideOpen));
+  }
+
+  btnGuide?.addEventListener('click', () => {
+    progress.guideOpen = !progress.guideOpen;
+    saveProgress(progress);
+    syncGuideVisibility();
+    sound.pickup();
+  });
+
   btnSound?.addEventListener('click', () => {
     sound.muted = !sound.muted;
     progress.muted = sound.muted;
@@ -847,7 +947,6 @@ export function initGame(): void {
     updateSoundButton();
     if (!sound.muted) sound.pickup();
   });
-
   btnPrev?.addEventListener('click', () => {
     if (puzzle.id > 1) loadPuzzle(puzzle.id - 1);
   });
@@ -884,6 +983,7 @@ export function initGame(): void {
     }
   });
 
+  syncGuideVisibility();
   updateSoundButton();
   loadPuzzle(puzzle.id);
 }
