@@ -125,7 +125,7 @@ export const PUZZLES: PuzzleDef[] = [
   // Tier 4: Master Builder (61-80) — Move 2 sticks, single & small two-digit math
   { id: 61, equation: '4+4=6', moves: 2, tier: 'master' },
   { id: 62, equation: '6+1=2', moves: 2, tier: 'master' },
-  { id: 63, equation: '2+5=4', moves: 2, tier: 'master' },
+  { id: 63, equation: '6+2=5', moves: 2, tier: 'master' },
   { id: 64, equation: '9-3=2', moves: 2, tier: 'master' },
   { id: 65, equation: '5+3=5', moves: 2, tier: 'master' },
   { id: 66, equation: '8-1=3', moves: 2, tier: 'master' },
@@ -137,7 +137,7 @@ export const PUZZLES: PuzzleDef[] = [
   { id: 72, equation: '12+3=18', moves: 2, tier: 'master' },
   { id: 73, equation: '15-2=19', moves: 2, tier: 'master' },
   { id: 74, equation: '12+6=15', moves: 2, tier: 'master' },
-  { id: 75, equation: '11+4=18', moves: 2, tier: 'master' },
+  { id: 75, equation: '6+5=8', moves: 2, tier: 'master' },
   { id: 76, equation: '4+10=11', moves: 2, tier: 'master' },
   { id: 77, equation: '13-6=5', moves: 2, tier: 'master' },
   { id: 78, equation: '1+41=19', moves: 2, tier: 'master' },

@@ -80,4 +80,13 @@ describe('matchstick math engine & 100 puzzles', () => {
     expect(r6.correct).toBe(true);
     expect(r6.expression).toBe('6 + 2 = 8');
   });
+
+  it('accepts 4-stick hooked 7 (with top-left serif)', () => {
+    const c7 = parseEquation('7+1=8');
+    c7[0].segments[5] = true; // add top-left vertical stick (f)
+    const r7 = evaluateCells(c7);
+    expect(r7.valid).toBe(true);
+    expect(r7.correct).toBe(true);
+    expect(r7.expression).toBe('7 + 1 = 8');
+  });
 });
